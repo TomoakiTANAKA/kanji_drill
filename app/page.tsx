@@ -18,6 +18,11 @@ export default function Home() {
             <div className="label">かんじドリル</div>
             <div className="sub">よみを かんじで かこう</div>
           </Link>
+          <Link href="/social/">
+            <div className="icon">🗾</div>
+            <div className="label">しゃかい</div>
+            <div className="sub">日本地図で 県名を おぼえよう</div>
+          </Link>
         </div>
         <div className="list" style={{ maxWidth: 760 }}>
           {retests.map((s) => (

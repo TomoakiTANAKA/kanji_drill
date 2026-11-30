@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## プロジェクト概要
 
-親子だけで使う家庭学習サイト。**Next.js（App Router）の静的出力**で、算数の宿題サポートと漢字ドリル（小4・57字）を1つにまとめている。計画は `docs/PLAN.md`。
+親子だけで使う家庭学習サイト。**Next.js（App Router）の静的出力**で、算数の宿題サポート、漢字ドリル（小4・57字）、社会（日本地図の都道府県）を1つにまとめている。計画は `docs/PLAN.md`。
 
 - フレームワーク: Next.js 16 / React 19 / TypeScript。`output: "export"` でビルド時にすべてのページを HTML 化する（サーバ処理なし）
-- データ: `content/` 配下の Markdown（算数）と CSV（漢字）。ビルド時に Server Component が読む
+- データ: `content/` 配下の Markdown（算数）、CSV（漢字）、地図 JSON（社会）。ビルド時に Server Component が読む
 - 永続化: ブラウザの `localStorage` のみ（`lib/storage.ts` 経由）
 - デプロイ: `main` への push で `.github/workflows/pages.yml` が `npm run build` → `out/` を GitHub Pages に配置
 
@@ -35,14 +35,22 @@ app/
   math/[unit]/[step]/page.tsx   1段階の表示
   kanji/page.tsx                 漢字ドリル（旧 index.html）
   kanji/retest/[set]/page.tsx    再テスト（旧 test.html?set=N）
+  social/page.tsx                しゃかい（入口）
+  social/japan-map/page.tsx      日本地図：地方えらび
+  social/japan-map/puzzle/[area] 県名パズル（カードを地図にドラッグ）
+  social/japan-map/kanji/[area]  かんじれんしゅう（地図のよみがなを漢字で書く→答え→かけた／まだ）
+  social/japan-map/quiz/[area]   番号クイズ（①の県名を紙に書く→答え→おぼえた／まだ）
   records/page.tsx               全記録の JSON 書き出し・読み込み
 components/kanji/                漢字の画面（Client Component）
 components/math/                空欄 Blank・本文 StepBody・進み具合
+components/social/               日本地図 JapanMap・MapPuzzle・MapQuiz
 lib/content.ts                   content/ の読み込み（server-only）
 lib/storage.ts                   localStorage の読み書き（算数・漢字共通）
+lib/prefectures.ts               都道府県（名前・よみ）と地方の区切り（AREAS）
 lib/remarkBlanks.ts              Markdown の [[答え]] を空欄に変える remark プラグイン
 content/kanji/                   kanji.csv / question.csv / retest/{sets.json, N.csv}
 content/math/<単元>/NN.md       算数の段階（frontmatter: title, unit, order, source）
+content/social/japan-map.json    都道府県の SVG パス（scripts/build-japan-map.mjs で生成）
 public/test.html                 旧 URL からのリダイレクト
 ```
 
@@ -61,6 +69,16 @@ public/test.html                 旧 URL からのリダイレクト
 - 再テスト: `retest/N.csv`（`番号,例文,ヒント,答え`、□ または（…）が空欄）。セットを足すときは `retest/sets.json` にも追記する
 - `lib/csv.ts` は単純な `split(",")`。**フィールド内のカンマには対応していない**
 
+## 社会（日本地図）
+
+- 地図は `scripts/build-japan-map.mjs` で GeoJSON（dataofjapan/land の japan.geojson＝地球地図日本）から作る。手で編集しない。作り方はスクリプト先頭のコメント参照
+- 遠い島（小笠原・奄美・宮古・八重山など）は落とし、沖縄は九州の南西に寄せて枠で囲んでいる
+- 出典表示（地球地図日本）が利用条件。画面下の `MapCredit` を消さない
+- 地方の区切り・色は `lib/prefectures.ts` の `AREAS`。ページは `AREA_LIST` から自動で作られる
+- かんじれんしゅうは、よみがなを地図の左右に並べて県と線でつなぐ（`components/social/callouts.ts`）。全国は線が多すぎるので地方ごとだけ
+- かんじれんしゅうと番号クイズは同じ `MapQuiz`（`kind` でちがいを切り替え）。キーは `lib/socialProgress.ts` の `PREF_PROGRESS_KEYS`
+- パズルの当たり判定は「指の下の県」→ なければ「県の中心から 28px 以内の県」（小さい県の救済）
+
 ## 永続化キー（変えると既存の記録が消える）
 
 | キー | 内容 |
@@ -69,6 +87,8 @@ public/test.html                 旧 URL からのリダイレクト
 | `kanji_drill_excluded_v1` | 除外漢字 ID の配列（おぼえたCSVの読み込みで追加） |
 | `kanji_retest_v1` / `kanji_retest2_v1` | 再テスト `{id: {done}}`（キー名は `retest/sets.json`） |
 | `math:progress` | 算数 `{単元: {段階: できた日時ISO}}` |
+| `social:prefs` | 都道府県の番号クイズ `{都道府県コード: {ok, at}}`（おぼえた＝ok:true） |
+| `social:prefKanji` | 都道府県のかんじれんしゅう（形は `social:prefs` と同じ。かけた＝ok:true） |
 
 - 漢字のキーは旧版（静的HTML版）と同じ。GitHub Pages の同じ URL で配信しているので記録はそのまま引き継がれる
 - 状態の形を変えるときはキーのサフィックス（`_v2` など）を上げる

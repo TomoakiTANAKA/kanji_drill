@@ -1,0 +1,14 @@
+"use client";
+import { usePrefProgress, type PrefProgressKind } from "@/lib/socialProgress";
+
+/** 地方ごとの「できた数 / 全体」 */
+export function AreaCount({ codes, kind, label }: { codes: number[]; kind: PrefProgressKind; label: string }) {
+  const p = usePrefProgress(kind);
+  const n = codes.filter((c) => p[c]?.ok).length;
+  return (
+    <span className={`meta ${n === codes.length ? "all-ok" : ""}`}>
+      {n === codes.length ? "✓ " : ""}
+      {n} / {codes.length} {label}
+    </span>
+  );
+}

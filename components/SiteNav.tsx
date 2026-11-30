@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/math/", label: "さんすう" },
   { href: "/kanji/", label: "かんじ" },
+  { href: "/social/", label: "しゃかい" },
 ];
 
 export default function SiteNav() {
