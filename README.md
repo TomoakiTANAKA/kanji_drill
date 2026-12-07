@@ -62,7 +62,7 @@ source: 基本トレーニング 文章題・図形5級 p.30 大問1(1)
 
 ## デプロイ
 
-`main` への push で GitHub Actions（`.github/workflows/pages.yml`）がビルドし、GitHub Pages に配置する。
+いまは Web に公開しない。GitHub Actions（`.github/workflows/pages.yml`）を Actions の画面から手動で実行したときだけ、ビルドして GitHub Pages に配置する（`main` への push では動かない）。
 初回のみ Settings → Pages → Source = `GitHub Actions`。
 
 記録は端末・URL ごとに別。URL を変える（Cloudflare Pages へ移すなど）ときは、`/records/` で書き出して新しい URL で読み込む。
