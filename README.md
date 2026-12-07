@@ -67,4 +67,4 @@ source: 基本トレーニング 文章題・図形5級 p.30 大問1(1)
 
 記録は端末・URL ごとに別。URL を変える（Cloudflare Pages へ移すなど）ときは、`/records/` で書き出して新しい URL で読み込む。
 
-詳しくは `CLAUDE.md` と `docs/PLAN.md`。
+詳しくは `CLAUDE.md` と `documents/PLAN.md`。

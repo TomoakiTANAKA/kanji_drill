@@ -1,9 +1,9 @@
 import type { Preview } from "@storybook/nextjs-vite";
 // 画面と同じ見た目にするため、サイト共通の CSS と各領域の CSS をすべて読む
-import "../app/globals.css";
-import "../components/kanji/kanji.css";
-import "../components/math/math.css";
-import "../components/social/social.css";
+import "@/styles/globals.css";
+import "@/features/kanji/styles/kanji.css";
+import "@/features/math/styles/math.css";
+import "@/features/social/styles/social.css";
 
 const preview: Preview = {
   parameters: {

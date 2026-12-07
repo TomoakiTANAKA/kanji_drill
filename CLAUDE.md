@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## プロジェクト概要
 
-親子だけで使う家庭学習サイト。**Next.js（App Router）の静的出力**で、算数の宿題サポート、漢字ドリル（小4・1学期57字／2学期66字）、社会（日本地図の都道府県）を1つにまとめている。計画は `docs/PLAN.md`。
+親子だけで使う家庭学習サイト。**Next.js（App Router）の静的出力**で、算数の宿題サポート、漢字ドリル（小4・1学期57字／2学期66字）、社会（日本地図の都道府県）を1つにまとめている。計画は `documents/PLAN.md`。
 
 - フレームワーク: Next.js 16 / React 19 / TypeScript。`output: "export"` でビルド時にすべてのページを HTML 化する（サーバ処理なし）
 - データ: `content/` 配下の Markdown（算数）、CSV（漢字）、地図 JSON（社会）。ビルド時に Server Component が読む
-- 永続化: ブラウザの `localStorage` のみ（`lib/storage.ts` 経由）
+- 永続化: ブラウザの `localStorage` のみ（`src/lib/storage/storage.ts` 経由）
 - デプロイ: `main` への push で `.github/workflows/pages.yml` が `npm run build` → `out/` を GitHub Pages に配置
 
 Next.js はこのバージョンで API が変わっている点がある。コードを書く前に `node_modules/next/dist/docs/` を確認すること（`AGENTS.md` 参照）。
@@ -29,36 +29,45 @@ npm run test-storybook   # stories をテストとして実行（描画・play�
 
 ## 構成
 
+`src/` の下にソースを置く（`@/` は `src/`）。配置は `~/Projects/danran/oshigoto-quiz` にそろえている。
+機能ごとのものは `src/features/<機能>/`、どこでも使うものは `src/components` / `src/lib` / `src/hooks` / `src/styles`。
+
 ```
-app/
-  page.tsx                       トップ（算数／漢字の入口）
-  math/page.tsx                 単元一覧
-  math/[unit]/page.tsx          段階一覧
-  math/[unit]/[step]/page.tsx   1段階の表示
-  kanji/page.tsx                 漢字ドリル 1学期（旧 index.html）
-  kanji/[term]/page.tsx          漢字ドリル 2学期以降（/kanji/2/）
-  kanji/retest/[set]/page.tsx    再テスト（旧 test.html?set=N）
-  social/page.tsx                しゃかい（入口）
-  social/japan-map/page.tsx      日本地図：地方えらび
-  social/japan-map/puzzle/[area] 県名パズル（カードを地図にドラッグ）
-  social/japan-map/kanji/[area]  かんじれんしゅう（地図のよみがなを漢字で書く→答え→かけた／まだ）
-  social/japan-map/quiz/[area]   番号クイズ（①の県名を紙に書く→答え→おぼえた／まだ）
-  social/japan-map/nigate/[kind] にがて（kanji / quiz）。「まだ」を押した県だけを全国から集め、地方ごとの地図で出す
-  records/page.tsx               全記録の JSON 書き出し・読み込み
-components/kanji/                漢字の画面（Client Component）
-components/math/                空欄 Blank・本文 StepBody・進み具合
-components/social/               日本地図 JapanMap・MapPuzzle・MapQuiz
-components/foundations/          デザインspec：色・文字・共通クラス（Storybook の Foundations）
-components/**/*.stories.tsx      部品・画面の stories（部品の隣に置く）
-lib/content.ts                   content/ の読み込み（server-only）
-lib/japanMap.ts                  地図データの切り出し（fs なし。content.ts と Storybook から使う）
-lib/storage.ts                   localStorage の読み書き（算数・漢字共通）
-lib/prefectures.ts               都道府県（名前・よみ）と地方の区切り（AREAS）
-lib/remarkBlanks.ts              Markdown の [[答え]] を空欄に変える remark プラグイン
-content/kanji/                   terms.json / kanji.csv / question.csv（1学期）/ termN/（2学期以降）/ retest/{sets.json, N.csv}
-content/math/<単元>/NN.md       算数の段階（frontmatter: title, unit, order, source）
-content/social/japan-map.json    都道府県の SVG パス（scripts/build-japan-map.mjs で生成）
-public/test.html                 旧 URL からのリダイレクト
+src/
+  app/                               ページ（App Router）
+    page.tsx                         トップ（算数／漢字の入口）
+    math/page.tsx                    単元一覧
+    math/[unit]/page.tsx             段階一覧
+    math/[unit]/[step]/page.tsx      1段階の表示
+    kanji/page.tsx                   漢字ドリル 1学期（旧 index.html）
+    kanji/[term]/page.tsx            漢字ドリル 2学期以降（/kanji/2/）
+    kanji/retest/[set]/page.tsx      再テスト（旧 test.html?set=N）
+    social/page.tsx                  しゃかい（入口）
+    social/japan-map/page.tsx        日本地図：地方えらび
+    social/japan-map/puzzle/[area]   県名パズル（カードを地図にドラッグ）
+    social/japan-map/kanji/[area]    かんじれんしゅう（地図のよみがなを漢字で書く→答え→かけた／まだ）
+    social/japan-map/quiz/[area]     番号クイズ（①の県名を紙に書く→答え→おぼえた／まだ）
+    social/japan-map/nigate/[kind]   にがて（kanji / quiz）。「まだ」を押した県だけを全国から集め、地方ごとの地図で出す
+    records/page.tsx                 全記録の JSON 書き出し・読み込み
+  components/common-ui/<部品>/       どのページでも使う部品（site-nav / toast）
+  features/<機能>/                   kanji / math / social / records
+    components/<部品>/               1部品＝1フォルダ（Component.tsx と Component.stories.tsx）
+    domain/                          画面に依らない処理・定数（social: prefectures / japan-map / callouts / quiz-text）
+    repositories/                    localStorage の記録の読み書き（math-progress / pref-progress）
+    styles/<機能>.css                機能ごとの CSS
+    types/index.ts                   型（サーバとクライアントの両方から使う）
+  hooks/browser/useHydrated.ts       localStorage を読んでよいか
+  lib/content/content.ts             content/ の読み込み（server-only）
+  lib/csv/csv.ts                     CSV の読み込み
+  lib/markdown/remark-blanks.ts      Markdown の [[答え]] を空欄に変える remark プラグイン
+  lib/storage/storage.ts             localStorage の読み書き（全機能共通）
+  styles/globals.css                 共通の CSS（色の変数・ボタン・カードなど）
+  styles/foundations/                デザインspec：色・文字・共通クラス（Storybook の Foundations）
+content/kanji/                       terms.json / kanji.csv / question.csv（1学期）/ termN/（2学期以降）/ retest/{sets.json, N.csv}
+content/math/<単元>/NN.md           算数の段階（frontmatter: title, unit, order, source）
+content/social/japan-map.json        都道府県の SVG パス（scripts/build-japan-map.mjs で生成）
+documents/                           計画（PLAN.md）・デザイン方針（design-policy.md）
+public/test.html                     旧 URL からのリダイレクト
 ```
 
 動的ルートはすべて `generateStaticParams` + `dynamicParams = false`。content を足せばビルドでページが増える。
@@ -75,16 +84,16 @@ public/test.html                 旧 URL からのリダイレクト
 - `question.csv`: `kanji_id,漢字,問題番号,問題文（読み）,答え,例文`（例文は任意。例文中に読みがあればハイライト）
 - 学期ごとのドリル: `terms.json` に1行足し、`dir` のフォルダに `kanji.csv` / `question.csv` を置く。1学期だけ `content/kanji/` 直下・`/kanji/`（旧サイト互換）。2つ目以降は `/kanji/<id>/`。ID は学期ごとに 1 から（保存キーが別なのでぶつからない）
 - 再テスト: `retest/N.csv`（`番号,例文,ヒント,答え`、□ または（…）が空欄）。セットを足すときは `retest/sets.json` にも追記する
-- `lib/csv.ts` は単純な `split(",")`。**フィールド内のカンマには対応していない**
+- `src/lib/csv/csv.ts` は単純な `split(",")`。**フィールド内のカンマには対応していない**
 
 ## 社会（日本地図）
 
 - 地図は `scripts/build-japan-map.mjs` で GeoJSON（dataofjapan/land の japan.geojson＝地球地図日本）から作る。手で編集しない。作り方はスクリプト先頭のコメント参照
 - 遠い島（小笠原・奄美・宮古・八重山など）は落とし、沖縄は九州の南西に寄せて枠で囲んでいる
 - 出典表示（地球地図日本）が利用条件。画面下の `MapCredit` を消さない
-- 地方の区切り・色は `lib/prefectures.ts` の `AREAS`。ページは `AREA_LIST` から自動で作られる
-- かんじれんしゅうは、よみがなを地図の左右に並べて県と線でつなぐ（`components/social/callouts.ts`）。全国は線が多すぎるので地方ごとだけ
-- かんじれんしゅうと番号クイズは同じ `MapQuiz`（`kind` でちがいを切り替え）。キーは `lib/socialProgress.ts` の `PREF_PROGRESS_KEYS`
+- 地方の区切り・色は `src/features/social/domain/prefectures.ts` の `AREAS`。ページは `AREA_LIST` から自動で作られる
+- かんじれんしゅうは、よみがなを地図の左右に並べて県と線でつなぐ（`src/features/social/domain/callouts.ts`）。全国は線が多すぎるので地方ごとだけ
+- かんじれんしゅうと番号クイズは同じ `MapQuiz`（`kind` でちがいを切り替え）。キーは `src/features/social/repositories/pref-progress.ts` の `PREF_PROGRESS_KEYS`
 - パズルの当たり判定は「指の下の県」→ なければ「県の中心から 28px 以内の県」（小さい県の救済）
 
 ## 永続化キー（変えると既存の記録が消える）
@@ -101,13 +110,13 @@ public/test.html                 旧 URL からのリダイレクト
 
 - 漢字のキーは旧版（静的HTML版）と同じ。GitHub Pages の同じ URL で配信しているので記録はそのまま引き継がれる
 - 状態の形を変えるときはキーのサフィックス（`_v2` など）を上げる
-- 新しいキーは `領域:名前` の形にし、`lib/storage.ts` の `MANAGED_KEY_PATTERNS` に入るようにする（書き出し対象になる）
-- 将来 API 保存を足すときは `lib/storage.ts` の `subscribe()` で変更を受け取ってサーバに送る。画面側は `load`/`save` しか使わない
+- 新しいキーは `領域:名前` の形にし、`src/lib/storage/storage.ts` の `MANAGED_KEY_PATTERNS` に入るようにする（書き出し対象になる）
+- 将来 API 保存を足すときは `src/lib/storage/storage.ts` の `subscribe()` で変更を受け取ってサーバに送る。画面側は `load`/`save` しか使わない
 
 ## デザインspec（Storybook）
 
-- `.storybook/` に設定（`@storybook/nextjs-vite`、addon-docs / a11y / vitest）。決まりごとは `docs/design-policy.md`
-- タイトルは `Foundations/…`（色・文字・共通クラス）、`Components/<領域>/…`（部品）、`Screens/<領域>/…`（1画面）
+- `.storybook/` に設定（`@storybook/nextjs-vite`、addon-docs / a11y / vitest）。決まりごとは `documents/design-policy.md`
+- タイトルはフォルダに合わせる: `Foundations/…`（色・文字・共通クラス）、`Common/<部品>`、`Features/<機能>/<部品>`
 - 部品を足したり見た目を変えたら、隣の `*.stories.tsx` も直す
 - localStorage を読む部品は story の `beforeEach` で記録を入れて、戻り値の関数で消す
 - MDX からの import は `@/` が効かないので相対パスで書く
