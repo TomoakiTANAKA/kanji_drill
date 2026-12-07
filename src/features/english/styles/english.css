@@ -1,0 +1,109 @@
+/* ---------- 英語 ---------- */
+/* 英語は読みやすいサンセリフ（a・g が手書きに近い形の書体を優先） */
+.en{font-family:"Avenir Next","Helvetica Neue",Arial,system-ui,sans-serif;font-weight:700;letter-spacing:.01em;}
+.en.big{font-size:clamp(44px,11vw,76px);line-height:1.15;margin:8px 0;word-break:break-word;}
+.en.small{font-size:15px;color:var(--muted);}
+.en-hint{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;color:var(--muted);font-size:18px;}
+.ja{font-size:clamp(22px,5.5vw,30px);font-weight:700;margin-top:10px;}
+.ja.prompt{font-size:clamp(24px,5.5vw,34px);margin:10px 0;}
+.ja.small{font-size:13px;color:var(--muted);font-weight:400;margin:0;}
+.ja.hidden,.en.hidden{visibility:hidden;}
+.tap-hint{color:var(--muted);font-size:14px;margin:14px 0 0;}
+.word-picture{display:block;margin:0 auto 8px;object-fit:contain;border-radius:16px;}
+
+/* 読み上げボタン */
+.speak-row{display:flex;gap:12px;justify-content:center;margin:6px 0;}
+.speak-row.invisible{visibility:hidden;}
+.speak-btn{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:#eef4fc;color:var(--done);border:2px solid #cfe0f6;border-radius:999px;
+  padding:0;font-size:20px;width:44px;height:44px;
+}
+.speak-btn.sm{width:34px;height:34px;font-size:15px;border-width:1px;}
+.speak-btn.lg{width:auto;min-width:64px;height:56px;font-size:24px;padding:0 18px;}
+.speak-btn.xl{width:96px;height:96px;font-size:44px;}
+.speak-btn.slow{background:#f3f7ec;border-color:#d9e6c4;}
+.speak-label{font-size:15px;font-weight:700;}
+
+/* カード */
+.word-card{cursor:pointer;padding-top:24px;}
+.mark-badge{
+  margin-left:10px;font-size:11px;letter-spacing:.04em;padding:3px 8px;border-radius:999px;color:#fff;
+}
+.mark-badge.ok{background:var(--ok);}
+.mark-badge.again{background:var(--again);}
+.word-link{color:var(--muted);font-size:13px;}
+
+/* テーマ・遊び方えらび */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;width:100%;}
+.theme-btn,.mode-btn{
+  display:flex;flex-direction:column;gap:4px;text-decoration:none;
+  background:#fff;border:1px solid var(--rule);border-left:8px solid var(--done);border-radius:14px;padding:14px;
+}
+.theme-name,.mode-name{font-weight:700;font-size:17px;}
+.theme-btn .meta,.mode-btn .meta{color:var(--muted);font-size:12px;}
+.meta.all-ok{color:var(--ok);font-weight:700;}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:100%;}
+.mode-btn{border-left-color:var(--accent);padding:16px;}
+
+/* 単語の一覧 */
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;width:100%;}
+.word-tile{
+  position:relative;background:#fff;border:1px solid var(--rule);border-radius:14px;
+}
+.word-tile-main{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;
+  padding:40px 8px 12px;text-decoration:none;
+}
+.word-tile-main .word-picture{margin-bottom:4px;}
+.word-tile-main .en{font-size:19px;word-break:break-word;}
+.word-tile-main .ja{font-size:13px;font-weight:400;color:var(--muted);margin:0;}
+.word-tile .speak-btn{position:absolute;top:6px;right:6px;}
+
+/* 4択 */
+.quiz-prompt{padding:24px 20px;}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;}
+.choice{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:#fff;color:var(--ink);border:2px solid var(--rule);border-radius:18px;
+  min-height:110px;padding:16px 10px;font-weight:700;
+}
+.choice .ja{font-size:20px;margin:0;}
+.choices.which .choice .en{font-size:clamp(24px,6vw,34px);}
+.choice .word-picture{margin:0;}
+.choice-no{
+  position:absolute;top:8px;left:10px;font-size:12px;color:var(--muted);font-weight:400;
+}
+.choice.correct{border-color:var(--ok);background:#e8f6ef;}
+.choice.wrong{border-color:var(--again);background:#fdf0e3;}
+.choice.dim{opacity:.5;}
+
+/* 単語のページ：関連する単語 */
+.related{width:100%;}
+.related-title{font-size:16px;margin:6px 0 8px;}
+.chip-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.related .chip-list{justify-content:flex-start;}
+.word-chip-wrap{display:inline-flex;align-items:center;gap:4px;}
+.word-chip{
+  text-decoration:none;background:#fff;border:1px solid var(--rule);border-radius:999px;
+  padding:8px 14px;font-size:14px;color:var(--muted);
+}
+.word-chip b{color:var(--ink);font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;margin-right:4px;}
+
+/* 発音：カタカナ・発音記号・ポイント */
+.display-toggles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 6px;}
+.toggle-chip{
+  flex:0 0 auto;padding:6px 12px;font-size:12px;font-weight:700;border-radius:999px;
+  background:#fff;color:var(--muted);border:1px solid var(--rule);
+}
+.toggle-chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.reading-row{margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:center;}
+.kana-reading{font-size:clamp(20px,5vw,26px);color:#3b5bab;letter-spacing:.04em;}
+.kana-reading .stress{color:var(--accent);font-weight:800;border-bottom:3px solid var(--accent);}
+.ipa{font-family:"Charis SIL","Doulos SIL","Lucida Grande","Arial Unicode MS",system-ui,sans-serif;font-size:clamp(18px,4.5vw,22px);color:var(--muted);}
+.tips{
+  margin:14px auto 10px;width:100%;max-width:520px;text-align:left;background:#fffbef;border:1px solid #f1e2b5;border-radius:14px;
+  padding:10px 14px;
+}
+.tips-title{font-size:13px;font-weight:700;color:#8a6d1d;margin-bottom:4px;}
+.tips ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.7;}

@@ -50,13 +50,6 @@
 .puzzle-done p{color:var(--muted);margin:0 0 18px;}
 
 /* ---------- 番号クイズ ---------- */
-.quiz-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;}
-.seg{display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff;}
-.seg button{
-  border-radius:0;background:none;color:var(--muted);font-size:13px;font-weight:700;
-  padding:10px 14px;flex:0 0 auto;
-}
-.seg button.on{background:var(--ink);color:#fff;}
 .marker{cursor:pointer;}
 .marker circle{fill:#fff;stroke:var(--accent);}
 .marker text{fill:var(--accent);font-weight:700;pointer-events:none;}
