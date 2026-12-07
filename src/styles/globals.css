@@ -143,6 +143,15 @@ button:active,.btn:active{transform:scale(.97);}
 .portal .sub{color:var(--muted);font-size:13px;margin-top:4px;}
 .portal .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
 
+/* ---------- 道具の列（ぜんぶ／まだだけ の切りかえなど。地図クイズ・英語） ---------- */
+.quiz-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff;}
+.seg button{
+  border-radius:0;background:none;color:var(--muted);font-size:13px;font-weight:700;
+  padding:10px 14px;flex:0 0 auto;
+}
+.seg button.on{background:var(--ink);color:#fff;}
+
 /* ファイル選択 */
 .file-row{
   display:flex;align-items:center;gap:10px;padding:12px 14px;

@@ -6,6 +6,7 @@ const TABS = [
   { href: "/math/", label: "さんすう" },
   { href: "/kanji/", label: "かんじ" },
   { href: "/social/", label: "しゃかい" },
+  { href: "/english/", label: "えいご" },
 ];
 
 export default function SiteNav() {

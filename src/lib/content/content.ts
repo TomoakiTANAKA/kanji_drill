@@ -8,6 +8,8 @@ import { cropJapanMap, type RawJapanMap } from "@/features/social/domain/japan-m
 import type { Kanji, KanjiQuestion, KanjiTerm, RetestQuestion, RetestSet } from "@/features/kanji/types";
 import type { MathStepMeta, MathUnit } from "@/features/math/types";
 import type { JapanMapData } from "@/features/social/types";
+import type { EnglishTheme, EnglishWord } from "@/features/english/types";
+import { pronunciationTips } from "@/features/english/domain/pronunciation";
 
 const CONTENT = path.join(process.cwd(), "content");
 const read = (...p: string[]) => fs.readFileSync(path.join(CONTENT, ...p), "utf8");
@@ -122,4 +124,65 @@ let japanMapCache: RawJapanMap | null = null;
 export function getJapanMap(codes: number[]): JapanMapData {
   japanMapCache ??= JSON.parse(read("social", "japan-map.json")) as RawJapanMap;
   return cropJapanMap(japanMapCache, codes);
+}
+
+/* ---------- 英語 ---------- */
+
+/** 単語の絵。public/english/images/<単語ID>.<拡張子> があれば使う */
+const ENGLISH_IMAGES = path.join(process.cwd(), "public", "english", "images");
+const IMAGE_EXT = /\.(png|jpe?g|webp|svg|gif)$/i;
+
+let englishCache: { words: EnglishWord[]; themes: EnglishTheme[] } | null = null;
+
+function loadEnglish() {
+  if (englishCache) return englishCache;
+  const images = new Map<string, string>();
+  if (fs.existsSync(ENGLISH_IMAGES)) {
+    for (const f of fs.readdirSync(ENGLISH_IMAGES)) {
+      if (IMAGE_EXT.test(f)) images.set(f.replace(IMAGE_EXT, ""), `/english/images/${f}`);
+    }
+  }
+  // 発音記号（scripts/build-english-ipa.py で作る）と、カタカナ・手書きのポイント
+  const ipa = new Map(parseCSV(read("english", "ipa.csv")).map((r) => [r.id, r.ipa]));
+  const pron = new Map(parseCSV(read("english", "pronunciation.csv")).map((r) => [r.id, r]));
+  // テーマは CSV に出てくる順。URL 用の ID は t01, t02…
+  const themeIds = new Map<string, string>();
+  const words = parseCSV(read("english", "words.csv"))
+    .filter((r) => r.id && r.english)
+    .map((r) => {
+      if (!themeIds.has(r.theme)) themeIds.set(r.theme, `t${String(themeIds.size + 1).padStart(2, "0")}`);
+      return {
+        id: r.id,
+        en: r.english,
+        ja: r.japanese,
+        pos: r.pos,
+        theme: r.theme,
+        themeId: themeIds.get(r.theme)!,
+        frequent: r.elem_freq === "◎",
+        cefr: r.cefr_est,
+        image: images.get(r.id) ?? null,
+        ipa: ipa.get(r.id) ?? "",
+        kana: pron.get(r.id)?.katakana ?? "",
+        tips: pronunciationTips(r.english, ipa.get(r.id) ?? "", pron.get(r.id)?.tip ?? ""),
+      };
+    });
+  const themes = [...themeIds].map(([label, id]) => ({
+    id,
+    label,
+    count: words.filter((w) => w.themeId === id).length,
+  }));
+  englishCache = { words, themes };
+  return englishCache;
+}
+
+export function getEnglishWords(): EnglishWord[] {
+  return loadEnglish().words;
+}
+
+export function getEnglishThemes(): EnglishTheme[] {
+  return loadEnglish().themes;
+}
+
+export function getEnglishTheme(id: string): EnglishTheme | undefined {
+  return getEnglishThemes().find((t) => t.id === id);
 }

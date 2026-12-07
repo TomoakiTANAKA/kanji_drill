@@ -24,6 +24,11 @@ export default function Home() {
             <div className="label">しゃかい</div>
             <div className="sub">日本地図で 県名を おぼえよう</div>
           </Link>
+          <Link href="/english/">
+            <div className="icon">🔤</div>
+            <div className="label">えいご</div>
+            <div className="sub">きいて おぼえる 英たんご</div>
+          </Link>
         </div>
         <div className="list" style={{ maxWidth: 760 }}>
           {terms.map((t, i) => (
