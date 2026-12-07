@@ -25,6 +25,9 @@
 
 ## Storybook
 
+五教科に広げている途中なので、デザインの統一と stories の整備はページがそろってからまとめて行う。
+それまでは新しい部品に stories がなくてよい。下の決まりは、stories を書くときの形。
+
 - stories は部品の隣に `*.stories.tsx` で置く（1部品＝1フォルダ。例: `src/features/math/components/blank/Blank.stories.tsx`）
 - タイトルはフォルダに合わせる
   - `Foundations/…` 色・文字・共通クラス（`src/styles/foundations/`）
