@@ -117,7 +117,10 @@ public/test.html                     旧 URL からのリダイレクト
 
 - `.storybook/` に設定（`@storybook/nextjs-vite`、addon-docs / a11y / vitest）。決まりごとは `documents/design-policy.md`
 - タイトルはフォルダに合わせる: `Foundations/…`（色・文字・共通クラス）、`Common/<部品>`、`Features/<機能>/<部品>`
-- 部品を足したり見た目を変えたら、隣の `*.stories.tsx` も直す
+- 五教科に広げている途中なので、**デザインの統一と stories の整備はページがそろってから**まとめて行う。新しいページや部品を作るとき、stories や Foundations は頼まれない限り足さない・直さない
+  - ただし色は `src/styles/globals.css` の CSS 変数を使い、既存の共通クラス（`.card` / `.btn-ok` / `.list-item` など）で足りる所はそれを使う（後でまとめやすくするため）
+  - 同じ形のパーツが2〜3教科に出てきたら、共通化と stories の追加を提案する
+  - 既存の stories が壊れたとき（`npm run test-storybook` が落ちる）は直す
 - localStorage を読む部品は story の `beforeEach` で記録を入れて、戻り値の関数で消す
 - MDX からの import は `@/` が効かないので相対パスで書く
 
