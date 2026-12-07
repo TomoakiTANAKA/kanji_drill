@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/useHydrated";
 import JapanMap, { MapText, unitOf } from "./JapanMap";
 import { MapCredit } from "./MapPuzzle";
 import { CALLOUT, layoutCallouts } from "./callouts";
+import { QUIZ_TEXT } from "./quizText";
 import "./social.css";
 
 // 宿題の定着用。どちらも紙に書いてから、タップで答えを見て「できた／まだ」をつける。
@@ -15,20 +16,6 @@ import "./social.css";
 //   number: 地図に ①② だけが出る → 県名を書く
 export type QuizKind = PrefProgressKind;
 
-const KIND = {
-  kanji: {
-    title: "かんじれんしゅう",
-    ok: "かけた",
-    done: "ぜんぶ かけた！",
-    hint: "よみがなを 漢字で ノートに かいてから、県を おして こたえあわせ",
-  },
-  number: {
-    title: "番号クイズ",
-    ok: "おぼえた",
-    done: "ぜんぶ おぼえた！",
-    hint: "ばんごうの 県名を 紙に かいてから、ばんごうを おして こたえあわせ",
-  },
-} as const;
 
 const shuffle = <T,>(arr: T[]) => {
   const a = [...arr];
@@ -46,7 +33,7 @@ export default function MapQuiz({ areaId, map, kind }: { areaId: string; map: Ja
     <div className="app wide">
       <header className="app-header">
         <h1 className="brand">
-          {area.label}<small>{KIND[kind].title}</small>
+          {area.label}<small>{QUIZ_TEXT[kind].title}</small>
         </h1>
         <Link href="/social/japan-map/" className="progress no-print">
           ← ちほうを えらぶ
@@ -60,12 +47,16 @@ export default function MapQuiz({ areaId, map, kind }: { areaId: string; map: Ja
 
 type Mode = "all" | "notyet";
 
-function Quiz({ codes, map, kind }: { codes: number[]; map: JapanMapData; kind: QuizKind }) {
+/**
+ * codes: 地方の県（地図で白くぬる範囲）
+ * only : これだけを出題する（にがてモード）。わたすと「ぜんぶ／まだだけ」の切りかえは出さない
+ */
+export function Quiz({ codes, map, kind, only }: { codes: number[]; map: JapanMapData; kind: QuizKind; only?: number[] }) {
   const progress = usePrefProgress(kind);
-  const text = KIND[kind];
+  const text = QUIZ_TEXT[kind];
   const [mode, setMode] = useState<Mode>("all");
   // 番号をつける県の並び。おぼえた／まだ を押しても番号がずれないよう、作りなおすまで固定する
-  const [order, setOrder] = useState<number[]>(codes);
+  const [order, setOrder] = useState<number[]>(only ?? codes);
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
 
   const u = unitOf(map);
@@ -74,7 +65,7 @@ function Quiz({ codes, map, kind }: { codes: number[]; map: JapanMapData; kind: 
   const okCount = codes.filter((c) => progress[c]?.ok).length;
 
   const rebuild = (nextMode: Mode, mix: boolean, p: PrefProgress = progress) => {
-    const base = nextMode === "notyet" ? codes.filter((c) => !p[c]?.ok) : codes;
+    const base = only ?? (nextMode === "notyet" ? codes.filter((c) => !p[c]?.ok) : codes);
     setMode(nextMode);
     setOrder(mix ? shuffle(base) : base);
     setRevealed(new Set());
@@ -107,17 +98,21 @@ function Quiz({ codes, map, kind }: { codes: number[]; map: JapanMapData; kind: 
   const callouts = kind === "kanji" ? layoutCallouts(order, labelOf, bboxOf, map.viewBox, u) : null;
   const shownMap = callouts ? { ...map, viewBox: callouts.viewBox } : map;
 
+  // にがてモードでは地方ごとに並べるので、外側の <main> の中に入る
+  const Root = only ? "div" : "main";
   return (
-    <main className="app-main top quiz">
+    <Root className="app-main top quiz">
       <div className="quiz-tools no-print">
-        <div className="seg">
-          <button className={mode === "all" ? "on" : ""} onClick={() => rebuild("all", false)}>
-            ぜんぶ（{codes.length}）
-          </button>
-          <button className={mode === "notyet" ? "on" : ""} onClick={() => rebuild("notyet", false)}>
-            まだ だけ（{codes.length - okCount}）
-          </button>
-        </div>
+        {!only && (
+          <div className="seg">
+            <button className={mode === "all" ? "on" : ""} onClick={() => rebuild("all", false)}>
+              ぜんぶ（{codes.length}）
+            </button>
+            <button className={mode === "notyet" ? "on" : ""} onClick={() => rebuild("notyet", false)}>
+              まだ だけ（{codes.length - okCount}）
+            </button>
+          </div>
+        )}
         {kind === "number" && (
           <button className="footer-btn" onClick={() => rebuild(mode, true)}>
             🔀 ばんごうを まぜる
@@ -126,9 +121,11 @@ function Quiz({ codes, map, kind }: { codes: number[]; map: JapanMapData; kind: 
         <button className="footer-btn" onClick={() => setRevealed(new Set())}>
           こたえを かくす
         </button>
-        <button className="footer-btn" onClick={() => window.print()}>
-          🖨 いんさつ
-        </button>
+        {!only && (
+          <button className="footer-btn" onClick={() => window.print()}>
+            🖨 いんさつ
+          </button>
+        )}
       </div>
 
       <div className="map-box">
@@ -254,6 +251,6 @@ function Quiz({ codes, map, kind }: { codes: number[]; map: JapanMapData; kind: 
           </ol>
         </>
       )}
-    </main>
+    </Root>
   );
 }

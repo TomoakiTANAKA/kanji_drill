@@ -12,3 +12,10 @@ export function AreaCount({ codes, kind, label }: { codes: number[]; kind: PrefP
     </span>
   );
 }
+
+/** 「まだ」を押した県（にがて）の数 */
+export function NigateCount({ kind }: { kind: PrefProgressKind }) {
+  const p = usePrefProgress(kind);
+  const n = Object.values(p).filter((m) => m && !m.ok).length;
+  return <span className="meta">{n} けん</span>;
+}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import type { Kanji, KanjiQuestion } from "@/lib/types";
+import Link from "next/link";
+import type { Kanji, KanjiQuestion, KanjiTerm } from "@/lib/types";
 import { dateStamp, downloadText, load, remove, save } from "@/lib/storage";
 import { parseCSV } from "@/lib/csv";
 import { useHydrated } from "@/lib/useHydrated";
@@ -8,9 +9,7 @@ import { useToast } from "@/components/Toast";
 import { highlightInExample } from "./highlight";
 import "./kanji.css";
 
-// 旧サイト（index.html）と同じキー・同じ形式。変えると記録が引き継げなくなる
-const STORE_KEY = "kanji_drill_v2";
-const EXCLUDE_KEY = "kanji_drill_excluded_v1";
+// 保存キーは学期ごと（content/kanji/terms.json）。1学期は旧サイト（index.html）と同じキー・同じ形式
 const DAY = 86400000;
 
 type Entry = { level: number; due: number };
@@ -22,8 +21,8 @@ function today() {
   return d.getTime();
 }
 
-function loadState(kanji: Kanji[]): State {
-  const s = load<State>(STORE_KEY, {}) || {};
+function loadState(key: string, kanji: Kanji[]): State {
+  const s = load<State>(key, {}) || {};
   kanji.forEach((k) => {
     if (!s[k.id]) s[k.id] = { level: 0, due: today() };
   });
@@ -34,25 +33,31 @@ const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 type Session = { queue: number[]; current: number | null; q: KanjiQuestion | null; revealed: boolean };
 
-export default function KanjiDrill({ kanji }: { kanji: Kanji[] }) {
+type Props = { term: KanjiTerm; terms: KanjiTerm[]; kanji: Kanji[] };
+
+const termHref = (t: KanjiTerm, i: number) => (i === 0 ? "/kanji/" : `/kanji/${t.id}/`);
+
+export default function KanjiDrill(props: Props) {
   const hydrated = useHydrated();
   if (!hydrated) {
     return (
-      <Shell>
+      <Shell term={props.term}>
         <div className="card">
           <div className="eyebrow">よみこみちゅう…</div>
         </div>
       </Shell>
     );
   }
-  return <Drill kanji={kanji} />;
+  return <Drill {...props} />;
 }
 
 function Shell({
+  term,
   children,
   remain,
   footer,
 }: {
+  term: KanjiTerm;
   children: React.ReactNode;
   remain?: number;
   footer?: React.ReactNode;
@@ -61,7 +66,7 @@ function Shell({
     <div className="app">
       <header className="app-header">
         <h1 className="brand">
-          かんじドリル<small>4年</small>
+          かんじドリル<small>4年 {term.label}</small>
         </h1>
         {remain !== undefined && (
           <div className="progress">
@@ -75,9 +80,11 @@ function Shell({
   );
 }
 
-function Drill({ kanji }: { kanji: Kanji[] }) {
+function Drill({ term, terms, kanji }: Props) {
+  const STORE_KEY = term.storageKey;
+  const EXCLUDE_KEY = term.excludeKey;
   const { toast, node: toastNode } = useToast();
-  const [state, setState] = useState<State>(() => loadState(kanji));
+  const [state, setState] = useState<State>(() => loadState(STORE_KEY, kanji));
   const [excluded, setExcluded] = useState<Set<number>>(() => new Set(load<number[]>(EXCLUDE_KEY, [])));
   const groups = useMemo(() => {
     const m = new Map<number, number[]>();
@@ -151,7 +158,7 @@ function Drill({ kanji }: { kanji: Kanji[] }) {
   const exportLearnedCSV = () => {
     const rows = kanji.filter((k) => isLearned(k.id)).map((k) => `${k.id},${k.kanji}`);
     const csv = "id,漢字\n" + rows.join("\n") + (rows.length ? "\n" : "");
-    downloadText(`kanji_learned_${dateStamp()}.csv`, csv, "text/csv");
+    downloadText(`kanji_learned${term.id === "1" ? "" : `_term${term.id}`}_${dateStamp()}.csv`, csv, "text/csv");
     toast(`${rows.length}件をダウンロード`);
   };
 
@@ -183,7 +190,7 @@ function Drill({ kanji }: { kanji: Kanji[] }) {
   const resetProgress = () => {
     if (!confirm("学習の進捗をすべて消します。よろしいですか？\n（除外リストは残ります）")) return;
     remove(STORE_KEY);
-    setState(loadState(kanji));
+    setState(loadState(STORE_KEY, kanji));
     setPhase("setup");
   };
 
@@ -192,6 +199,7 @@ function Drill({ kanji }: { kanji: Kanji[] }) {
     const learnedTotal = kanji.filter((k) => isLearned(k.id)).length;
     return (
       <Shell
+        term={term}
         footer={
           <>
             <span className="stamp">
@@ -206,6 +214,15 @@ function Drill({ kanji }: { kanji: Kanji[] }) {
           </>
         }
       >
+        {terms.length > 1 && (
+          <nav className="term-tabs">
+            {terms.map((t, i) => (
+              <Link key={t.id} href={termHref(t, i)} className={t.id === term.id ? "active" : ""}>
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className="card setup">
           <h2 className="section-title">グループをえらぶ</h2>
           <p className="lead">きょうやるグループをタップしてえらんでね（ふくすうOK）</p>
@@ -283,7 +300,7 @@ function Drill({ kanji }: { kanji: Kanji[] }) {
 
   if (session.current === null || !session.q) {
     return (
-      <Shell remain={remain} footer={footer}>
+      <Shell term={term} remain={remain} footer={footer}>
         <div className="card done-screen">
           <div className="big">🎉</div>
           <h2>きょうのぶん おわり！</h2>
@@ -305,7 +322,7 @@ function Drill({ kanji }: { kanji: Kanji[] }) {
   const q = session.q;
   const hasExample = !!q.example;
   return (
-    <Shell remain={remain} footer={footer}>
+    <Shell term={term} remain={remain} footer={footer}>
       <div className="card">
         <div className="eyebrow">よみを かんじで かこう</div>
         {hasExample ? (

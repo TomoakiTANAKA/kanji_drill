@@ -124,3 +124,17 @@
 .area-btn .area-name{font-weight:700;font-size:18px;}
 .area-btn .meta{color:var(--muted);font-size:12px;}
 .area-btn .meta.all-ok{color:var(--ok);font-weight:700;}
+.area-btn.nigate-btn{border-color:var(--again);border-left-color:var(--again);}
+.nigate-section{display:flex;flex-direction:column;gap:10px;}
+.nigate-section + .nigate-section{margin-top:18px;}
+.nigate-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;}
+.nigate-nav a{
+  text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;
+  background:#fff;border:1px solid var(--rule);border-left-width:6px;border-radius:10px;padding:8px 12px;
+}
+.nigate-section{scroll-margin-top:12px;}
+.nigate-next{
+  align-self:center;text-decoration:none;font-weight:700;font-size:18px;
+  background:var(--accent);color:#fff;border-radius:14px;padding:14px 28px;
+}
+.nigate-next.last{background:var(--ok);}

@@ -9,7 +9,8 @@ Next.js（App Router）の静的出力で、記録はブラウザの localStorag
 |---|---|
 | `/` | トップ（算数／漢字の入口） |
 | `/math/` | 算数の単元一覧 → 段階一覧 → 各段階 |
-| `/kanji/` | 漢字ドリル |
+| `/kanji/` | 漢字ドリル（1学期） |
+| `/kanji/<N>/` | 漢字ドリル（2学期以降。`content/kanji/terms.json`） |
 | `/kanji/retest/<N>/` | 漢字の再テスト（正解するまで残る） |
 | `/records/` | 全記録の書き出し・読み込み（JSON） |
 

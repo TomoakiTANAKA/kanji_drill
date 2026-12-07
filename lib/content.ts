@@ -7,6 +7,7 @@ import { parseCSV } from "./csv";
 import type {
   Kanji,
   KanjiQuestion,
+  KanjiTerm,
   RetestQuestion,
   RetestSet,
   MathStepMeta,
@@ -19,9 +20,14 @@ const read = (...p: string[]) => fs.readFileSync(path.join(CONTENT, ...p), "utf8
 
 /* ---------- 漢字 ---------- */
 
-export function getKanji(): Kanji[] {
-  const kanjiRows = parseCSV(read("kanji", "kanji.csv"));
-  const qRows = parseCSV(read("kanji", "question.csv"));
+/** 学期ごとのドリル。1学期は旧サイトからの互換で content/kanji/ 直下 */
+export function getKanjiTerms(): KanjiTerm[] {
+  return JSON.parse(read("kanji", "terms.json"));
+}
+
+export function getKanji(term: KanjiTerm): Kanji[] {
+  const kanjiRows = parseCSV(read("kanji", term.dir, "kanji.csv"));
+  const qRows = parseCSV(read("kanji", term.dir, "question.csv"));
 
   const qByKanji = new Map<number, KanjiQuestion[]>();
   for (const r of qRows) {

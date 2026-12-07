@@ -1,0 +1,4 @@
+[
+  { "id": "1", "label": "1学期", "dir": "", "storageKey": "kanji_drill_v2", "excludeKey": "kanji_drill_excluded_v1" },
+  { "id": "2", "label": "2学期", "dir": "term2", "storageKey": "kanji:term2", "excludeKey": "kanji:term2Excluded" }
+]

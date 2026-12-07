@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AREAS, AREA_LIST } from "@/lib/prefectures";
-import { AreaCount } from "@/components/social/AreaCount";
+import { AreaCount, NigateCount } from "@/components/social/AreaCount";
 import "@/components/social/social.css";
 
 export const metadata: Metadata = { title: "日本地図" };
@@ -38,6 +38,10 @@ export default function JapanMapIndex() {
                 <AreaCount codes={a.codes} kind="kanji" label="かけた" />
               </Link>
             ))}
+            <Link className="area-btn nigate-btn" href="/social/japan-map/nigate/kanji/">
+              <span className="area-name">😣 にがて</span>
+              <NigateCount kind="kanji" />
+            </Link>
           </div>
         </section>
         <section className="area-section">
@@ -50,6 +54,10 @@ export default function JapanMapIndex() {
                 <AreaCount codes={a.codes} kind="number" label="おぼえた" />
               </Link>
             ))}
+            <Link className="area-btn nigate-btn" href="/social/japan-map/nigate/quiz/">
+              <span className="area-name">😣 にがて</span>
+              <NigateCount kind="number" />
+            </Link>
           </div>
         </section>
       </main>

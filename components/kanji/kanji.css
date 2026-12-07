@@ -51,3 +51,11 @@
   font-size:17px;color:var(--muted);letter-spacing:.08em;
 }
 .reveal-prompt span{border:2px dashed var(--rule);border-radius:999px;padding:10px 22px;}
+
+/* ---------- 学期の切りかえ ---------- */
+.term-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.term-tabs a{
+  padding:8px 18px;border-radius:999px;border:2px solid var(--rule);
+  background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;
+}
+.term-tabs a.active{border-color:var(--accent);background:var(--accent);color:#fff;}

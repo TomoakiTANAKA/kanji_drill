@@ -10,7 +10,7 @@
 //   - 新しく作るキーは「領域:名前」の形にする（例: math:progress）
 
 /** このサイトが管理するキー。書き出し・読み込みの対象 */
-export const MANAGED_KEY_PATTERNS: RegExp[] = [/^kanji_/, /^math:/, /^social:/];
+export const MANAGED_KEY_PATTERNS: RegExp[] = [/^kanji_/, /^kanji:/, /^math:/, /^social:/];
 
 type Listener = (key: string, value: unknown) => void;
 const listeners = new Set<Listener>();
