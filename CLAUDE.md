@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - フレームワーク: Next.js 16 / React 19 / TypeScript。`output: "export"` でビルド時にすべてのページを HTML 化する（サーバ処理なし）
 - データ: `content/` 配下の Markdown（算数）、CSV（漢字）、地図 JSON（社会）。ビルド時に Server Component が読む
 - 永続化: ブラウザの `localStorage` のみ（`src/lib/storage/storage.ts` 経由）
-- デプロイ: `main` への push で `.github/workflows/pages.yml` が `npm run build` → `out/` を GitHub Pages に配置
+- デプロイ: いまは Web に公開しない（`main` に push しても自動では配置しない）。`.github/workflows/pages.yml` を Actions の画面から手動で実行したときだけ `npm run build` → `out/` を GitHub Pages に配置
 
 Next.js はこのバージョンで API が変わっている点がある。コードを書く前に `node_modules/next/dist/docs/` を確認すること（`AGENTS.md` 参照）。
 

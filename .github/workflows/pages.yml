@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
+# いまは Web に公開しない。main に push しても自動では動かさない。
+# 公開したくなったら Actions の画面から手動で実行する（または push の行を戻す）
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
