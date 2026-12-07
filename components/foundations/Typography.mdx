@@ -1,0 +1,39 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/文字" />
+
+# 文字
+
+## 書体
+
+| 用途 | 書体 | 指定 |
+|---|---|---|
+| ふだんの文字 | ヒラギノ丸ゴ → ヒラギノ角ゴ → system-ui | `body` |
+| 漢字の字形が大事な所（問題文・答え・例文・県名） | Klee One → UD デジタル教科書体 → 明朝 | `var(--kanji-font)` |
+
+<div className="card" style={{ marginBottom: 24 }}>
+  <div className="eyebrow">ふだんの文字（丸ゴシック）</div>
+  <p style={{ fontSize: 22, margin: 0 }}>信号・自信・達成・北海道</p>
+  <div className="eyebrow" style={{ marginTop: 24 }}>教科書体（--kanji-font）</div>
+  <p style={{ fontSize: 22, margin: 0, fontFamily: "var(--kanji-font)" }}>信号・自信・達成・北海道</p>
+</div>
+
+教科書体は「とめ・はね・はらい」が手書きに近く、子どもが紙に書く字と見くらべやすいので使っています。
+
+## 大きさ
+
+| クラス | 大きさ | 使う所 |
+|---|---|---|
+| `.reading` | clamp(46px, 12vw, 84px) | 漢字ドリルの読み（問題） |
+| `.answer` | clamp(40px, 11vw, 72px) | 漢字ドリルの答え |
+| `.reading.example` | clamp(28px, 6.5vw, 46px) | 例文つきの問題 |
+| `.math-body` | clamp(18px, 4.6vw, 22px) | 算数の本文 |
+| `.section-title` | 22px | 見出し |
+| `.list-item .name` | 17px | 一覧の名前 |
+| `.lead` / `.meta` | 14px / 13px | 補足 |
+
+<div className="card">
+  <div className="eyebrow">.reading</div>
+  <div className="reading">しんごう</div>
+  <div className="answer-wrap"><div className="answer">信号</div></div>
+</div>

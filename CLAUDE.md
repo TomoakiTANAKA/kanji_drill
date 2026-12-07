@@ -21,9 +21,11 @@ npm run lint
 npm run build   # out/ に静的ファイルを出力
 # サブパス配信（GitHub Pages）と同じ形で確認したいとき
 NEXT_PUBLIC_BASE_PATH=/kanji_drill npm run build
+npm run storybook        # デザインspec（部品の一覧）http://localhost:6006
+npm run test-storybook   # stories をテストとして実行（描画・play・a11y。Playwright の chromium を使う）
 ```
 
-テストの仕組みはまだない。
+テストは Storybook の stories だけ（ロジックの単体テストはまだない）。
 
 ## 構成
 
@@ -46,7 +48,10 @@ app/
 components/kanji/                漢字の画面（Client Component）
 components/math/                空欄 Blank・本文 StepBody・進み具合
 components/social/               日本地図 JapanMap・MapPuzzle・MapQuiz
+components/foundations/          デザインspec：色・文字・共通クラス（Storybook の Foundations）
+components/**/*.stories.tsx      部品・画面の stories（部品の隣に置く）
 lib/content.ts                   content/ の読み込み（server-only）
+lib/japanMap.ts                  地図データの切り出し（fs なし。content.ts と Storybook から使う）
 lib/storage.ts                   localStorage の読み書き（算数・漢字共通）
 lib/prefectures.ts               都道府県（名前・よみ）と地方の区切り（AREAS）
 lib/remarkBlanks.ts              Markdown の [[答え]] を空欄に変える remark プラグイン
@@ -98,6 +103,14 @@ public/test.html                 旧 URL からのリダイレクト
 - 状態の形を変えるときはキーのサフィックス（`_v2` など）を上げる
 - 新しいキーは `領域:名前` の形にし、`lib/storage.ts` の `MANAGED_KEY_PATTERNS` に入るようにする（書き出し対象になる）
 - 将来 API 保存を足すときは `lib/storage.ts` の `subscribe()` で変更を受け取ってサーバに送る。画面側は `load`/`save` しか使わない
+
+## デザインspec（Storybook）
+
+- `.storybook/` に設定（`@storybook/nextjs-vite`、addon-docs / a11y / vitest）。決まりごとは `docs/design-policy.md`
+- タイトルは `Foundations/…`（色・文字・共通クラス）、`Components/<領域>/…`（部品）、`Screens/<領域>/…`（1画面）
+- 部品を足したり見た目を変えたら、隣の `*.stories.tsx` も直す
+- localStorage を読む部品は story の `beforeEach` で記録を入れて、戻り値の関数で消す
+- MDX からの import は `@/` が効かないので相対パスで書く
 
 ## 改修時の注意
 
