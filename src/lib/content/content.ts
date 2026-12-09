@@ -7,7 +7,8 @@ import { parseCSV } from "@/lib/csv/csv";
 import { cropJapanMap, type RawJapanMap } from "@/features/social/domain/japan-map";
 import type { Kanji, KanjiQuestion, KanjiTerm, RetestQuestion, RetestSet } from "@/features/kanji/types";
 import type { MathStepMeta, MathUnit } from "@/features/math/types";
-import type { JapanMapData } from "@/features/social/types";
+import type { JapanMapData, PrefHint, PrefHintLine } from "@/features/social/types";
+import { assetPath } from "@/lib/asset/asset-path";
 import type { EnglishTheme, EnglishWord } from "@/features/english/types";
 import { pronunciationTips } from "@/features/english/domain/pronunciation";
 
@@ -124,6 +125,42 @@ let japanMapCache: RawJapanMap | null = null;
 export function getJapanMap(codes: number[]): JapanMapData {
   japanMapCache ??= JSON.parse(read("social", "japan-map.json")) as RawJapanMap;
   return cropJapanMap(japanMapCache, codes);
+}
+
+let prefHintsCache: PrefHint[] | null = null;
+
+const HINT_IMAGES = path.join(process.cwd(), "public", "social", "hints");
+const HINT_IMAGE_EXT = /\.(png|jpe?g|webp|svg|gif)$/i;
+
+/** public/social/hints/ にあるファイルだけ URL にする。無い名前は出さない */
+function hintImageUrl(name: string): string | null {
+  if (!name || name !== path.basename(name) || !HINT_IMAGE_EXT.test(name)) return null;
+  if (!fs.existsSync(path.join(HINT_IMAGES, name))) return null;
+  return assetPath(`/social/hints/${name}`);
+}
+
+type RawHint = { text?: string; details?: string[]; image?: string; credit?: string };
+type RawPref = { code?: number; hints?: RawHint[] };
+
+function hintLine(raw: RawHint): PrefHintLine {
+  const image = hintImageUrl((raw.image ?? "").trim());
+  return {
+    text: (raw.text ?? "").trim(),
+    details: (raw.details ?? []).map((d) => d.trim()).filter(Boolean),
+    image,
+    credit: image ? raw.credit?.trim() || null : null,
+  };
+}
+
+/** どこの県？のヒント。name は人が読むためで、使うのは code だけ */
+export function getPrefHints(): PrefHint[] {
+  prefHintsCache ??= (JSON.parse(read("social", "pref-hints.json")) as RawPref[])
+    .map((r) => ({
+      code: Number(r.code),
+      hints: (r.hints ?? []).map(hintLine).filter((h) => h.text),
+    }))
+    .filter((h) => h.code && h.hints.length > 0);
+  return prefHintsCache;
 }
 
 /* ---------- 英語 ---------- */

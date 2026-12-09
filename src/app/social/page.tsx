@@ -18,6 +18,13 @@ export default function SocialIndex() {
             </div>
             <span className="meta">→</span>
           </Link>
+          <Link className="list-item" href="/social/hint/">
+            <div>
+              <div className="name">🔎 どこの県？</div>
+              <div className="meta">ヒントを ふやして、4つの なかから 県を あてる</div>
+            </div>
+            <span className="meta">→</span>
+          </Link>
         </div>
       </main>
     </div>
