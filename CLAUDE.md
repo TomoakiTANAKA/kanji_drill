@@ -44,6 +44,8 @@ src/
     kanji/retest/[set]/page.tsx      再テスト（旧 test.html?set=N）
     social/page.tsx                  しゃかい（入口）
     social/japan-map/page.tsx        日本地図：地方えらび
+    social/hint/page.tsx             どこの県？：地方えらび
+    social/hint/[area]/page.tsx      どこの県？（ヒントをふやして4択。記録は保存しない）
     social/japan-map/puzzle/[area]   県名パズル（カードを地図にドラッグ）
     social/japan-map/kanji/[area]    かんじれんしゅう（地図のよみがなを漢字で書く→答え→かけた／まだ）
     social/japan-map/quiz/[area]     番号クイズ（①の県名を紙に書く→答え→おぼえた／まだ）
@@ -121,6 +123,7 @@ public/test.html                     旧 URL からのリダイレクト
 - かんじれんしゅうは、よみがなを地図の左右に並べて県と線でつなぐ（`src/features/social/domain/callouts.ts`）。全国は線が多すぎるので地方ごとだけ
 - かんじれんしゅうと番号クイズは同じ `MapQuiz`（`kind` でちがいを切り替え）。キーは `src/features/social/repositories/pref-progress.ts` の `PREF_PROGRESS_KEYS`
 - パズルの当たり判定は「指の下の県」→ なければ「県の中心から 28px 以内の県」（小さい県の救済）
+- どこの県？のヒントは `content/social/pref-hints.json`（`text` に `漢字{よみ}`。個数は自由。任意で `details`・`image`・`credit`。画像は `public/social/hints/` のファイル名）。出すときは文章ヒントを混ぜ、地図は最後。記録は保存しない
 
 ## 永続化キー（変えると既存の記録が消える）
 
